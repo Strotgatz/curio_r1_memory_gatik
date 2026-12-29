@@ -21,16 +21,12 @@ def place(room, visible, mission, glimpses=None):
     return {"location_type": room, "visible": visible, "mission": mission, "glimpses": glimpses or {}}
 
 
-def coverage(now, past):
-    """Share of the past scene that is here now. Extra objects here don't count against it."""
-    return len(now & past) / len(past) if past else 0.0
-
-
-# name -> (how to compare objects, cut-off)
+# name -> (how to compare objects, cut-off, objects to ignore)
 VERSIONS = {
-    "overlap, cut-off 0.35": (memory._overlap, 0.35),
-    "overlap, cut-off 0.30": (memory._overlap, 0.30),
-    "coverage, cut-off 0.35": (coverage, 0.35),
+    "overlap, cut-off 0.35 (first version)": (memory._overlap, 0.35, set()),
+    "overlap, cut-off 0.30": (memory._overlap, 0.30, set()),
+    "coverage, cut-off 0.35": (memory._coverage, 0.35, set()),
+    "coverage, cut-off 0.35, no doorways (chosen)": (memory._coverage, 0.35, {"doorway"}),
 }
 
 # (group, name, situation, expected id or None for "nothing")
@@ -55,25 +51,32 @@ CASES = [
     ("own", "garage, car+sofa", place("garage", ["car", "sofa"], "find cup"), None),
     ("own", "balcony, different mission", place("balcony", ["plant", "doorway"], "find keys"), None),
     ("own", "laundry, only a lamp", place("laundry", ["lamp"], "find cup"), None),
+    # Situations chosen by Gatik after the scoring was picked. Expected answers set before running.
+    ("gatik", "living room, cup+saucer", place("living_room", ["cup", "saucer"], CUP), "exp_003"),
+    ("gatik", "living room, sees nothing", place("living_room", [], "find cup"), "exp_021"),
+    ("gatik", "sees nothing, new room type", place("garage", [], "find cup"), None),
+    ("gatik", "living room, new mission", place("living_room", ["sofa"], "water the plants"), "exp_021"),
+    ("gatik", "closet that has a cup", place("closet", ["cup"], "find cup"), "exp_018"),
 ]
 
 
 def run(version, situation):
-    compare, cutoff = version
+    compare, cutoff, ignored = version
     mem = memory.Memory(TRACK / "prior_experiences.json")
 
     def score(now, past):
         room = 1.0 if now.get("location_type") == past["location_type"] else 0.0
-        objects = compare(memory._objects(now), memory._objects(past))
+        objects = compare(memory._objects(now) - ignored, memory._objects(past) - ignored)
         mission = memory._overlap(memory._mission_words(now), memory._mission_words(past))
         return round(memory.W_ROOM * room + memory.W_OBJECTS * objects + memory.W_MISSION * mission, 3)
 
     mem._score = score
-    memory.CUTOFF, saved = cutoff, memory.CUTOFF
+    saved = memory.CUTOFF, memory.IGNORED_OBJECTS
+    memory.CUTOFF, memory.IGNORED_OBJECTS = cutoff, ignored
     try:
         return [(exp["id"], s) for exp, s in mem.retrieve(situation)]
     finally:
-        memory.CUTOFF = saved
+        memory.CUTOFF, memory.IGNORED_OBJECTS = saved
 
 
 def main():
