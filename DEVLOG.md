@@ -31,4 +31,3 @@ The entries for 27 and 28 December were written on 29 December, from memory.
   - Extra objects in a room hid good matches, and doorways brought back junk.
   - The living room test failed because room type counted too much. My fix is in.
   - A red cup seen in two rooms was believed to be definitely in both. My fix is in.
-- Next: README, setup notes, screen recording, chat logs, and a test from a fresh clone.
