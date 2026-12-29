@@ -38,7 +38,7 @@ Everything I told the agent is in the chat log.
 | none | |
 
 ## Logs
-The unedited chat logs are in `agent/logs/`, with personal details replaced by `[REDACTED]`.
+The chat log is in `agent/logs/`, with personal details replaced by `[REDACTED]`. `agent/logs/README.md` lists what was left out.
 
 ## Screen recording
 [watch on Google Drive](https://drive.google.com/file/d/1KlpWh7lUVUgqXxwfk975NtLk2YK7NfkE/view?usp=sharing)
