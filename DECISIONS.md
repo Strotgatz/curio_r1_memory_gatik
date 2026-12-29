@@ -24,6 +24,9 @@
   most useful experience (`exp_022`, a fridge or stove through a doorway means a kitchen) from 4th to 1st.
 - Considered and rejected: ignoring glimpses, because `exp_022` then misses the top 3.
 - Limits: the score can't tell "in this room" from "in the next room".
+- Update after the ablations: once doorways are ignored (decision 4), `q2_kitchen_glimpse` finds `exp_022`
+  even without glimpses. Glimpses still help when the current room type is new to us, such as a kitchen
+  seen from a porch.
 
 ## 3. Weights, cut-off and tie rule for retrieval (29 December 2026)
 - Chose: weights of 0.5 room, 0.3 objects, 0.2 mission. Cut-off 0.35. On a tie, most recent first.
