@@ -1873,11 +1873,11 @@ The best option is GitHub's private `noreply` address, which still links the com
 
 1. On GitHub, go to **Settings → Emails**.
 2. Turn on **Keep my email addresses private**.
-3. Copy the address it shows, which looks like `12345678[REDACTED]`.
+3. Copy the address it shows, which looks like `12345678+username@users.noreply.github.com`.
 4. Put it in this command:
 
 ```powershell
-git config --global user.email "12345678[REDACTED]"
+git config --global user.email "12345678+username@users.noreply.github.com"
 ```
 
 A made-up email would also let you commit, but GitHub wouldn't link those commits to your account. For this submission, you want them clearly showing as yours.
@@ -1890,7 +1890,7 @@ done
 
 ```
 {
- "command": "$g='C:\\Program Files\\Git\\cmd\\git.exe'; $n=& $g config --global user.name; $e=& $g config --global user.email; \"name: $n\"; \"email is noreply: $($e -like '*@users.noreply.github.com')\"; \"email is placeholder: $($e -in 'your-github-email','12345678[REDACTED]')\"; \"email empty: $([string]::IsNullOrWhiteSpace($e))\"; exit 0",
+ "command": "$g='C:\\Program Files\\Git\\cmd\\git.exe'; $n=& $g config --global user.name; $e=& $g config --global user.email; \"name: $n\"; \"email is noreply: $($e -like '*@users.noreply.github.com')\"; \"email is placeholder: $($e -in 'your-github-email','12345678+username@users.noreply.github.com')\"; \"email empty: $([string]::IsNullOrWhiteSpace($e))\"; exit 0",
  "description": "Verify Git name and email are set to real values"
 }
 ```
