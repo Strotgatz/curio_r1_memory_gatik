@@ -30,10 +30,12 @@ cd ../..
 python -m unittest discover tests
 python tests/metrics.py
 python tests/compare_retrieval.py
+python tests/simulator_check.py
 ```
 
 `metrics.py` prints every number in the write-up, including the ablations, and saves them to `tests/results.md`.
-`compare_retrieval.py` compares four ways of scoring a match.
+`compare_retrieval.py` compares four ways of scoring a match. `simulator_check.py` feeds raw simulator observations
+to memory and counts what comes back.
 
 ## Where things are
 
@@ -44,7 +46,7 @@ python tests/compare_retrieval.py
 | `tests/` | Our own scenarios and the scripts that compute the numbers |
 | `writeup.md` | Design, results, ablation, failures and what we would try next |
 | `DECISIONS.md` | Each design decision, with the alternatives we rejected |
-| `FAILURES.md` | Six failures: the input, what went wrong, why, and whether it is fixed |
+| `FAILURES.md` | Eight failures: the input, what went wrong, why, and whether it is fixed |
 | `DEVLOG.md` | Dated log |
 | `AI_USE.md`, `agent/` | How the AI agent was used, its setup and the chat logs |
 | `docs/KIT_README.md` | The kit's original README |
@@ -56,18 +58,20 @@ The rest is the kit, unchanged.
 Nothing was renamed or removed. These fields were added:
 
 - `get_start_information()` also returns `segments`: each successful move with its direction and source step.
+- `get_context()` also returns `lessons`: lasting lessons whose cue is in sight, and where each one applies.
 - `Belief` has two more fields: `about` (what the fact is about) and `history` (every attempt at a door).
 
-`get_context()` returns the four agreed lists. `prior`, `current_run` and `conflicts` hold dictionaries, and
+`get_context()` still returns the four agreed lists. `prior`, `current_run` and `conflicts` hold dictionaries, and
 `unknowns` holds sentences.
 
 ## What remains incomplete
 
 All 8 demos work. Known limits:
 
-- 2 of our own 34 checks fail. A past scene with only one object matches too easily, so a sofa in a garage
+- 2 of our own 36 checks fail. A past scene with only one object matches too easily, so a sofa in a garage
   brings back living room memories.
 - Room types must match exactly, so `corridor` and `hallway` count as different.
-- The simulator gives rooms an ID but no type. There, matching relies on objects and the mission only, and
-  door conflicts are not reported.
+- Raw simulator observations never retrieve an old note. They include neither a room type nor the mission, so
+  the highest possible score is 0.30, below the 0.35 cut-off. Conflicts are not reported there either. This run's
+  memory and lessons still work.
 - `consolidate()` checks two cues written by hand. It doesn't discover new ones.

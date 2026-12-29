@@ -23,6 +23,8 @@ The entries for 27 and 28 December were written on 29 December, from memory.
     with code for three fixes.
   - Found that `metrics.py` and the write-up disagreed about when the checks were written. The agent had
     overclaimed in `metrics.py`, so I had it corrected.
+  - Found that lessons never reached `get_context()` (fixed) and that raw simulator observations never retrieve an
+    old note (documented, not fixed).
   - Ran five ablations and drafted the write-up with the agent.
 - Broke / got stuck on:
   - Git wasn't recognised in the terminal until I refreshed its path.

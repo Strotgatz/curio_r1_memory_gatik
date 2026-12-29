@@ -119,3 +119,12 @@
 - Considered and rejected: deleting the older cup sighting, because there could be two red cups. Doubting every
   kind of object, because a green plant in two rooms is probably two plants.
 - Limits: the simulator gives no room type, so there the door rule reports no conflicts at all.
+
+## 9. Lessons appear in `get_context()` when their cue is in sight (29 December 2026)
+- Chose: a separate `lessons` list. Each lesson says where it applies: this room, or through a named exit.
+- Why: a lesson is only useful if whoever asks memory for help can see it. Gatik found that nobody could.
+- Considered and rejected:
+  - Returning every lesson every time, because most would have nothing to do with the room.
+  - Putting them in `prior` or `current_run`, because that would mix the layers.
+- Also decided: leave the simulator problem (failure 8) unfixed and document it, because a proper fix means
+  changing how missions are scored.

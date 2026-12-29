@@ -72,3 +72,24 @@ The brief asks for at least three. The numbers come from
 - Fixed: yes. The older belief becomes `unknown` and its confidence halves. This applies only to cups, mugs
   and saucers whose colour is known, because large things like plants don't get carried around.
 - Caught by: Gatik's bug report. Now covered by `tests/test_gatik_bugs.py`.
+
+## 7. Lessons never reached `get_context()` (found by Gatik, 29 December 2026)
+- Input: a hallway with a fridge glimpsed through the east doorway.
+- What it did: `get_context()` said nothing about the kitchen lesson.
+- What it should have done: returned the lesson and said it applies to the room through the east exit.
+- Why: `consolidate()` stores lessons without a room, and `get_context()` returned only beliefs tied to the
+  current room. Demo 8 calls `consolidate()` directly, and we had never tested the two together.
+- Fixed: yes. `get_context()` now has a `lessons` list, holding only lessons whose cue is in this room or was
+  glimpsed through one of its doorways (decision 9).
+- Caught by: Gatik reading the code. Now covered by `tests/test_lessons.py`.
+
+## 8. Raw simulator observations never retrieve an old note (found by Gatik, 29 December 2026)
+- Input: 200 observations straight from the kit's simulator (`python tests/simulator_check.py`).
+- What it did: returned an old note for 0 of 200. The best score was 0.30, below the 0.35 cut-off.
+- What it should have done: returned a note when a familiar scene was in view.
+- Why: the simulator sends neither a room type (worth 0.5) nor the mission (worth 0.2), so objects can add at
+  most 0.30. Our README wrongly said that matching there used the mission.
+- Fixed: no. The README and write-up now say so. In a quick trial, adding the simulator's own long mission
+  sentence raised the best score only to 0.355, so a proper fix also needs a room type and a better way to
+  compare missions.
+- Caught by: Gatik, by adding up the weights.
