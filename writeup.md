@@ -20,7 +20,8 @@ sources are experience IDs instead of steps.
 
 *Objects* is the share of the past scene that is in view now, including things glimpsed through doorways.
 Doorways themselves are ignored. *Mission* is shared words divided by all words. Anything below 0.35 is
-dropped, and ties go to the most recent.
+dropped, and ties go to the most recent. If a note outside the top 3 shares at least two objects with the scene, it
+takes the last place, so room type can't crowd out a strong object match.
 
 **Doors.** Both sides of a doorway are one belief. In the door-changes run, L1's north door was locked at step 2.
 **Step 6 replaced that belief with open, and step 9 replaced it with locked.** All attempts stay in the
@@ -28,7 +29,7 @@ history, including step 8, when the robot came back through the same door from t
 
 **Conflicts.** In the example run, `exp_001` and `exp_010` say going north worked, but north from L1 was locked at
 step 4. `get_context()` returns each old record next to the current failure, with both sources, and says to
-trust this run.
+trust this run. Doors are only compared between rooms of the same type.
 
 **Lessons.** A lesson needs at least 3 sightings from at least 2 experiences. Its confidence is 0.7 times the share
 of sightings that agree. "A fridge, stove or sink means a kitchen" gets 0.70 (7 of 7). "A cup next to a saucer
@@ -41,43 +42,43 @@ produces all of them, and the full tables are in `tests/results.md`.
 
 | metric | kit | own |
 |---|---|---|
-| finds the right experience in the top 3 | 5/5 | 9/10 |
+| finds the right experience in the top 3 | 5/5 | 10/10 |
 | returns nothing when it should | 1/1 | 4/6 |
 | doors | 2/2 | 4/4 |
-| conflicts | 1/1 | 2/2 |
+| conflicts | 1/1 | 3/3 |
 | route and failures | 3/3 | 1/1 |
 | lessons | 2/2 | - |
-| objects: right number and status | 1/1 | 4/4 |
-| objects: right colour | 1/1 | 4/4 |
-| **total** | **16/16** | **28/31** |
+| objects: right number and status | 1/1 | 5/5 |
+| objects: right colour | 1/1 | 5/5 |
+| **total** | **16/16** | **32/34** |
 
 We wrote our own checks, some after seeing how the system behaved, and one broken feature can fail several
 related checks. Treat the totals as a way to compare versions, not as an accuracy score.
 
 ## Ablation
 
-We turned features off one at a time and ran the same 47 checks.
+We turned features off one at a time and ran the same 50 checks.
 
 | turned off | total | main change |
 |---|---|---|
-| nothing | 44/47 | |
-| cut-off | 39/47 | "returns nothing when it should" falls from 5/7 to 0/7 |
-| shared doors | 39/47 | door checks fall from 6/6 to 1/6 |
-| ignoring doorways | 42/47 | a garage showing only a doorway brings back hallway memories |
+| nothing | 48/50 | |
+| cut-off | 43/50 | "returns nothing when it should" falls from 5/7 to 0/7 |
+| shared doors | 43/50 | door checks fall from 6/6 to 1/6 |
+| ignoring doorways | 46/50 | a garage showing only a doorway brings back hallway memories |
 
-- **Cut-off:** finding the right experience didn't change (14/15). The cut-off doesn't improve good matches. It is
+- **Cut-off:** finding the right experience didn't change (15/15). The cut-off doesn't improve good matches. It is
   what lets memory say "I don't know".
 - **Shared doors:** with each side stored separately, the robot misses step 8, and asking about the door from L4 gives
   an out-of-date answer: open, when it was locked at step 9.
 - **Ignoring doorways:** no kit check fails without it, so the kit alone would not have shown us the problem.
 
-We also turned off glimpses (43/47), colour (38/47) and all five together (27/47). The kit's kitchen glimpse
+We also turned off glimpses (47/50), colour (40/50) and all five together (29/50). The kit's kitchen glimpse
 query survives each single ablation but fails with all five off, so testing one feature at a time can hide a
 weakness.
 
 ## Three failures
 
-`FAILURES.md` has all four that we logged.
+`FAILURES.md` has all six that we logged.
 
 1. **Clutter hid a good match (fixed).** Input: a garage with a cup, saucer, car and box. Memory returned nothing,
    but should have returned `exp_003`, the cup next to a saucer. We divided shared objects by *all* objects, so
@@ -85,18 +86,21 @@ weakness.
 2. **A doorway counted as evidence (fixed).** Input: a garage with only a doorway in view. Memory returned three
    hallway and corridor experiences at 0.50, but should have returned nothing. Nearly every room has a doorway,
    so we now ignore them.
-3. **Room type drowns out the best clue (not fixed).** Input: a living room with a cup and a saucer. Memory returned
+3. **Room type drowned out the best clue (fixed).** Input: a living room with a cup and a saucer. Memory returned
    three living room experiences, led by one saying a living room cup was the wrong one. It should have included
-   `exp_003`. Room type is worth 0.5, so any living room memory beats it. The same cup and saucer in a garage does
-   find it.
+   `exp_003`. Room type is worth 0.5, so every living room memory beat it. Now a note sharing two or more objects
+   takes the last place. A match on a single object can still be crowded out.
 
 ## Limitation
 
 Room types must match exactly, so `corridor` and `hallway` are strangers to each other. The simulator's
-observations also give a room ID but no room type. Without a type, the largest part of the score is always zero.
+observations also give a room ID but no room type. Without a type, the largest part of the score is always zero, and door conflicts are never reported.
+
+Two of our own checks still fail. A past scene with one object matches too easily, so a sofa in a garage brings back
+living room memories, and a plant on a balcony brings back a hallway one.
 
 ## What we would try next
 
 1. Guess the room type from what is in view, using our own lessons: a fridge suggests a kitchen, at 0.70.
-2. Reserve one of the three results for the best object match in a different room type, to fix failure 3.
+2. Ask for more than one matching object before trusting a past scene from a different room type.
 3. Lower a door's confidence as its last attempt gets older. It currently stays at 0.9.

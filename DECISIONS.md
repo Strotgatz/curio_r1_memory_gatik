@@ -105,3 +105,17 @@
   - The two cues are written by hand. `consolidate()` checks them; it doesn't discover new ones.
   - `exp_008` and `exp_013` mention the cup and saucer only in their text, so they are listed by hand.
   - Rooms in the current run have IDs but no types, so this run can't confirm or weaken a lesson.
+
+## 8. Three changes from Gatik's bug report (29 December 2026)
+- Chose:
+  - Give the last of the top results to the best note outside them that shares at least two objects with
+    the current scene.
+  - Report a door conflict only when the old room and this room are the same type.
+  - When a cup, mug or saucer of the same colour turns up in another room, doubt the older sighting.
+- Why: each one fixes a wrong answer we could reproduce (failures 3, 5 and 6). The first took the retrieval
+  cases from 19 to 20 of 22, and no other case's results changed.
+- Changed while checking: the first rule applies only when at least two results are asked for. Without that,
+  asking for one result threw away the best match.
+- Considered and rejected: deleting the older cup sighting, because there could be two red cups. Doubting every
+  kind of object, because a green plant in two rooms is probably two plants.
+- Limits: the simulator gives no room type, so there the door rule reports no conflicts at all.

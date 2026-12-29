@@ -42,7 +42,8 @@ The brief asks for at least three. The numbers come from
 - What it should have done: included `exp_003`, the success with a cup next to a saucer.
 - Why: room type is worth 0.5, so all three living room experiences outrank `exp_003` (0.40). The same
   cup and saucer in a garage does find it, because no garage experiences compete.
-- Fixed: no. This is the cost of decision 1.
+- Fixed: yes, with the rule from Gatik's bug report (decision 8). If a note outside the top 3 shares at
+  least two objects with the current scene, it takes the last place.
 - Caught by: a situation Gatik chose after the scoring was settled.
 
 ## 4. A half-hidden cup created a duplicate (found 29 December 2026)
@@ -54,3 +55,20 @@ The brief asks for at least three. The numbers come from
 - Why: objects were matched in the order they were listed, so the one with the least information chose first.
 - Fixed: yes, by matching objects with a known colour first. If every cup is half-hidden, it still guesses.
 - Caught by: `test_same_when_the_green_cup_was_listed_first` in `tests/test_current_run.py`.
+
+## 5. False clashes between different kinds of room (reported by Gatik, 29 December 2026)
+- Input: a garage with a sofa in view and a locked north door.
+- What it did: reported a conflict with `exp_021`, a note about a living room's north door.
+- What it should have done: reported no conflict. The two doors have nothing to do with each other.
+- Why: the sofa was enough to retrieve the note, and the conflict check compared only the direction.
+- Fixed: yes, by comparing doors only when the room type is the same.
+- Caught by: Gatik's bug report. Now covered by `tests/test_gatik_bugs.py`.
+
+## 6. A red cup certain to be in two rooms (reported by Gatik, 29 December 2026)
+- Input: a red cup seen in L5 at step 1, then a red cup seen in L4 at step 2.
+- What it did: kept both beliefs as `known` with confidence 0.9.
+- What it should have done: doubted the older sighting, but kept it, because there could be two red cups.
+- Why: objects were only compared within one room.
+- Fixed: yes. The older belief becomes `unknown` and its confidence halves. This applies only to cups, mugs
+  and saucers whose colour is known, because large things like plants don't get carried around.
+- Caught by: Gatik's bug report. Now covered by `tests/test_gatik_bugs.py`.

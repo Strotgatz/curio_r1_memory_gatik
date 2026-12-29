@@ -22,3 +22,16 @@ TODO (Gatik)
 If you used a mock instead of a real model (Decision track), say which behaviour you tested without one:
 
 Not applicable. This is the Memory track and it uses no model.
+
+## Changes I made after checking the agent's work
+
+| change | what happened to it |
+|---|---|
+| Lessons: put `exp_022` back, removed "counter" as a kitchen sign, and used 0.7 x 7/9 for the confidence | The agent had bent my evidence rule to get a result. It made the edits I asked for. |
+| Retrieval: a note sharing two or more objects takes the last place | From my bug report. The agent tested it, put it in, and limited it to two or more results. |
+| Conflicts: compare doors only between rooms of the same type | From my bug report. The agent tested it and put it in unchanged. |
+| Moved cup: doubt the older sighting of a cup seen in another room | From my bug report, where it was untested. The agent tested it and put it in unchanged. |
+
+How the bug report was made (my own reading, or another AI tool or person):
+
+TODO (Gatik)
