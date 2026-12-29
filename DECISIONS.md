@@ -83,16 +83,21 @@
 ## 7. What counts as evidence for a lesson (29 December 2026)
 - Chose:
   - A lesson needs at least 3 sightings in total, from at least 2 separate experiences.
-  - Rooms the robot didn't enter count neither for nor against. They are listed under `not_counted`.
-  - Confidence starts at 0.7 and loses 0.025 for each counterexample, so lessons stay cautious.
-  - Two lessons: kitchen objects mean a kitchen (0.70, no counterexample), and a cup next to a saucer
-    means a dining room (0.65, two counterexamples: `exp_008` in a study, `exp_014` in a kitchen).
+  - A room glimpsed in this run but never entered counts neither for nor against. It is listed under
+    `not_counted`. Past experiences count when their record names the room, as `exp_022` does.
+  - Confidence is 0.7 times the share of sightings that agree, so a lesson never goes above 0.7.
+  - Two lessons: a fridge, stove or sink means a kitchen (0.70, 7 of 7 sightings agree), and a cup next to
+    a saucer means a dining room (0.54, 7 of 9 agree). The counterexamples are `exp_008` in a study and
+    `exp_014` in a kitchen.
 - Why: requiring two experiences stops one repeated event from becoming a rule, which would give false
   positives. The second lesson was added because the kitchen lesson has no counterexample to show.
 - Considered and rejected:
   - Counting only separate experiences, which ignores how often each one was seen.
   - Counting only sightings, because `exp_003` alone (seen 5 times) would make a lesson.
-  - Using the share of sightings that agree. The dining room lesson would get 0.54 (0.7 x 7/9).
+  - Taking 0.025 off for each counterexample (dining room 0.65). The penalty was picked to land in a
+    range we wanted; the share of sightings is easier to defend.
+- Corrected after Gatik's code check: the first version left out `exp_022` and added "counter" as a
+  kitchen sign to make up the evidence. That bent the rule to get the result, so both were undone.
 - Limits:
   - The two cues are written by hand. `consolidate()` checks them; it doesn't discover new ones.
   - `exp_008` and `exp_013` mention the cup and saucer only in their text, so they are listed by hand.
