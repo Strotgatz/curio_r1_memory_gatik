@@ -14,6 +14,9 @@ CUTOFF = 0.35
 FILLER_WORDS = {"to", "the", "a", "do", "not", "next"}
 IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing about the room
 
+# How sure one sighting makes us. The reasons are in DECISIONS.md, decision 5.
+SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.6, 0.6
+
 
 def _overlap(a, b):
     """Shared items divided by all items: 0 = nothing in common, 1 = identical."""
@@ -50,6 +53,7 @@ class Belief:
     persistence: str = "temporary" # persistent (e.g. "kitchens have fridges") | temporary (e.g. "door locked now")
     supporting: list = field(default_factory=list)   # sources that agree
     counterexamples: list = field(default_factory=list)
+    about: dict = field(default_factory=dict)        # added: what the fact is about, for lookups
 
 
 class Memory:
@@ -82,22 +86,108 @@ class Memory:
         self._update_beliefs(event)
 
     def _update_beliefs(self, event):
-        """TODO: turn an event into Beliefs with provenance. Mark older beliefs it contradicts.
-        Left empty so the starter runs. Fill it in."""
-        pass
+        """Turn one event into beliefs about this run, each with its source step."""
+        room, step = event["location_id"], event["step"]
+        if "observed" in event:      # no "observed" field means we didn't look, not that it's empty
+            seen_now = []
+            for thing in event["observed"]:
+                sure = SEEN_PARTLY if thing.get("partially_visible") else SEEN_CLEARLY
+                seen_now.append(self._remember_object(thing, room, step, sure, seen_now))
+            self._doubt_missing_objects(room, step, seen_now)
+        for direction, labels in event["outcome"].get("glimpses", {}).items():
+            for label in labels:
+                self._remember_glimpse(label, direction, room, step)
+
+    def _remember_object(self, thing, room, step, confidence, seen_now):
+        """Update the belief about this object, or start a new one. Returns the belief."""
+        label, color = thing["label"], thing.get("attributes", {}).get("color")
+        matches = [b for b in self._beliefs_about("object", room)
+                   if b.about["label"] == label
+                   and (color is None or b.about["color"] in (None, color))
+                   and not any(b is other for other in seen_now)]
+        if matches:
+            belief = matches[0]
+            belief.about["color"] = belief.about["color"] or color
+            self._see_again(belief, step, confidence)
+        else:
+            belief = self._new_belief({"type": "object", "label": label, "color": color},
+                                      room, step, confidence)
+        name = f"{belief.about['color']} {label}" if belief.about["color"] else label
+        belief.fact = f"{name} is in {room}"
+        return belief
+
+    def _doubt_missing_objects(self, room, step, seen_now):
+        """We are in the room but don't see something we saw here before.
+        It may have moved, be hidden, or have been missed, so doubt it instead of deleting it."""
+        for belief in self._beliefs_about("object", room):
+            if not any(belief is other for other in seen_now):
+                belief.status = "unknown"
+                belief.confidence = round(belief.confidence / 2, 3)
+                belief.counterexamples.append(f"step:{step}")
+
+    def _remember_glimpse(self, label, direction, room, step):
+        for belief in self._beliefs_about("glimpse", room):
+            if belief.about["label"] == label and belief.about["direction"] == direction:
+                self._see_again(belief, step, GLIMPSED)
+                return
+        belief = self._new_belief({"type": "glimpse", "label": label, "direction": direction},
+                                  room, step, GLIMPSED)
+        belief.fact = f"{label} seen through the {direction} doorway of {room}"
+
+    def _beliefs_about(self, kind_of_thing, room):
+        return [b for b in self.beliefs
+                if b.about.get("type") == kind_of_thing and b.location == room]
+
+    def _new_belief(self, about, room, step, confidence):
+        belief = Belief(fact="", location=room, source=f"step:{step}", observed_at=step,
+                        confidence=confidence, supporting=[f"step:{step}"], about=about)
+        self.beliefs.append(belief)
+        return belief
+
+    def _see_again(self, belief, step, confidence):
+        """Point the belief at the latest sighting. Older sightings stay in supporting."""
+        belief.source, belief.observed_at = f"step:{step}", step
+        belief.confidence, belief.status = confidence, "known"
+        belief.supporting.append(f"step:{step}")
 
     def visited(self):
-        raise NotImplementedError
+        """Rooms we have been in, in the order we first entered them."""
+        rooms = []
+        for event in self.events:
+            rooms += [event["location_id"], event.get("arrived_at", event["location_id"])]
+        return list(dict.fromkeys(rooms))     # removes repeats, keeps the order
 
     def last_seen_at(self, location_id):
-        raise NotImplementedError
+        """The latest observation made in a room, or None if we have never looked there."""
+        for event in reversed(self.events):
+            if event["location_id"] == location_id and "observed" in event:
+                return {"location_id": location_id, "source": f"step:{event['step']}",
+                        "step": event["step"], "observed": event["observed"]}
+        return None
 
     def failed_actions(self):
-        raise NotImplementedError
+        """Every action that didn't work: where, when, what and why."""
+        return [{"step": e["step"], "source": f"step:{e['step']}", "location_id": e["location_id"],
+                 **e["action"], "reason": e["outcome"].get("reason", "not given")}
+                for e in self.events if e["outcome"]["status"] != "success"]
 
     def get_start_information(self):
-        """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
-        raise NotImplementedError
+        """-> {"start": "L0", "route": ["L0", "L1", ...], "segments": [...]}
+        segments is an added field: each successful transition with its source step."""
+        if not self.events:
+            return {"start": None, "route": [], "segments": []}
+        start, segments = self.events[0]["location_id"], []
+        for event in self.events:
+            if event["outcome"]["status"] != "success":
+                continue
+            # RETURN crosses several rooms in one action and lists them in outcome["route"].
+            rooms = event["outcome"].get("route") or [event["location_id"],
+                                                      event.get("arrived_at", event["location_id"])]
+            for here, there in zip(rooms, rooms[1:]):
+                if here != there:
+                    segments.append({"from": here, "to": there, "source": f"step:{event['step']}",
+                                     "direction": event["action"].get("direction")})
+        return {"start": start, "route": [start] + [s["to"] for s in segments], "segments": segments}
 
     # ------------------------------------------------------------- both layers
     def get_context(self, current_observation):
