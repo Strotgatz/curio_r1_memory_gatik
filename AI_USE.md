@@ -6,14 +6,17 @@
 
 How you split the work before handing it to the agent:
 
-TODO (Gatik)
+One piece at a time: retrieval, then this run's memory, then doors and conflicts, then lessons, then testing. At
+each step I made the design decision and the agent wrote the code. I came up with test situations of my own, and
+the agent wrote the rest of the tests. I corrected it when it was overfitting, and ran its code myself when I
+thought it had made a mistake. The code for three bug fixes is mine.
 
 One thing the agent got wrong, and how you caught it:
 
-When a room had a green cup and a red cup, and the next look showed a half-hidden cup before the green one,
-the agent's code matched the hidden cup to the green one and invented a second green cup. A test the agent
-wrote caught it, not me: `test_same_when_the_green_cup_was_listed_first`. The fix was to match cups with a
-known colour first. See failure 4 in `FAILURES.md`.
+It overfitted a lesson. My evidence rule left "a fridge or stove means a kitchen" short of evidence, so the agent
+added "counter" as a kitchen sign to make it pass. I saw in my code check that this bent the rule to get the result
+we wanted, and had it removed. The agent had also misread my rule and left out `exp_022`. With that back, the
+lesson passes fairly. See decision 7 in `DECISIONS.md`.
 
 One part you wrote or rewrote fully yourself, and why:
 
