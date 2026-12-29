@@ -16,6 +16,7 @@ IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing 
 
 # How sure one sighting makes us. The reasons are in DECISIONS.md, decision 5.
 SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.5, 0.6
+OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 
 def _overlap(a, b):
@@ -36,6 +37,16 @@ def _objects(situation):
     return found - IGNORED_OBJECTS
 
 
+def _as_situation(observation):
+    """Turn an observation into the shape retrieve() compares. Accepts the kit's test situations
+    (visible, glimpses) and simulator observations (detections, last_outcome.glimpses)."""
+    return {"location_type": observation.get("location_type"),
+            "visible": observation.get("visible") or [d["label"] for d in observation.get("detections", [])],
+            "glimpses": observation.get("glimpses")
+                        or (observation.get("last_outcome") or {}).get("glimpses", {}),
+            "mission": observation.get("mission", "")}
+
+
 def _mission_words(situation):
     return set(re.findall(r"[a-z]+", situation.get("mission", "").lower())) - FILLER_WORDS
 
@@ -54,6 +65,7 @@ class Belief:
     supporting: list = field(default_factory=list)   # sources that agree
     counterexamples: list = field(default_factory=list)
     about: dict = field(default_factory=dict)        # added: what the fact is about, for lookups
+    history: list = field(default_factory=list)      # added: every observation of a door, in order
 
 
 class Memory:
@@ -98,6 +110,7 @@ class Memory:
         for direction, labels in event["outcome"].get("glimpses", {}).items():
             for label in labels:
                 self._remember_glimpse(label, direction, room, step)
+        self._update_doors(event)
 
     def _remember_object(self, thing, room, step, confidence, seen_now):
         """Update the belief about this object, or start a new one. Returns the belief."""
@@ -134,6 +147,74 @@ class Memory:
         belief = self._new_belief({"type": "glimpse", "label": label, "direction": direction},
                                   room, step, GLIMPSED)
         belief.fact = f"{label} seen through the {direction} doorway of {room}"
+
+    # Doors. One belief per door, shared by the rooms on both sides (DECISIONS.md, decision 6).
+    def _update_doors(self, event):
+        """Only trying a door tells us its state: getting through means open, door_locked means locked."""
+        action, outcome = event["action"], event["outcome"]
+        room, step, direction = event["location_id"], event["step"], action.get("direction")
+        if outcome["status"] == "success" and "route" in outcome:            # RETURN: several doors
+            for here, there in zip(outcome["route"], outcome["route"][1:]):
+                door = self._door_between(here, there)
+                if door:
+                    self._record_door(door, step, "open", here, self._side(door, here))
+        elif action["action"] != "MOVE_TO_ADJACENT_LOCATION":
+            return
+        elif outcome["status"] == "success":
+            door = self._get_door(room, direction, event["arrived_at"])
+            self._record_door(door, step, "open", room, direction)
+        elif outcome.get("reason") == "door_locked":
+            self._record_door(self._get_door(room, direction), step, "locked", room, direction)
+
+    def _doors(self):
+        return [b for b in self.beliefs if b.about.get("type") == "door"]
+
+    def door_at(self, room, direction):
+        """The belief about the door on this side of this room, or None if we never tried it."""
+        for door in self._doors():
+            if door.about["sides"].get(room) == direction:
+                return door
+        return None
+
+    def _door_between(self, here, there):
+        for door in self._doors():
+            if here in door.about["sides"] and there in door.about["sides"]:
+                return door
+        return None
+
+    def _side(self, door, room):
+        return door.about["sides"][room]
+
+    def _get_door(self, room, direction, beyond=None):
+        """Find or start the belief for a door. Crossing it reveals the room on the other side."""
+        door = self.door_at(room, direction)
+        other = self.door_at(beyond, OPPOSITE[direction]) if beyond else None
+        if door is None and other is None:
+            door = Belief(fact="", location=room, source="", observed_at=0, confidence=0.0,
+                          about={"type": "door", "sides": {}})
+            self.beliefs.append(door)
+        elif door is None:
+            door = other
+        elif other is not None and other is not door:    # tried from both sides before crossing
+            door.history = sorted(door.history + other.history, key=lambda h: h["step"])
+            self.beliefs = [b for b in self.beliefs if b is not other]
+        door.about["sides"][room] = direction
+        if beyond:
+            door.about["sides"][beyond] = OPPOSITE[direction]
+        return door
+
+    def _record_door(self, door, step, state, room, direction):
+        """Add an observation. The newest one sets the current state; the old ones stay in history."""
+        door.history.append({"step": step, "source": f"step:{step}", "state": state,
+                             "tried_from": room, "direction": direction})
+        door.about["state"] = state
+        door.source, door.observed_at, door.confidence = f"step:{step}", step, SEEN_CLEARLY
+        door.supporting = [h["source"] for h in door.history if h["state"] == state]
+        door.counterexamples = [h["source"] for h in door.history if h["state"] != state]
+        (first, side), *others = door.about["sides"].items()
+        door.fact = f"door {side} of {first} is {state}"
+        if others:
+            door.fact += f" (same door as {others[0][1]} of {others[0][0]})"
 
     def _beliefs_about(self, kind_of_thing, room):
         return [b for b in self.beliefs
@@ -194,7 +275,58 @@ class Memory:
     def get_context(self, current_observation):
         """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}
         unknowns: what memory has no evidence about (a curiosity signal)."""
-        raise NotImplementedError
+        room = current_observation["location_id"]
+        situation = _as_situation(current_observation)
+        prior = [{"id": exp["id"], "source": exp["id"], "score": score, "environment": exp["environment"],
+                  "action": exp["action"], "outcome": exp["outcome"], "lesson": exp["lesson"],
+                  "last_seen": exp["last_seen"], "tags": exp["tags"],
+                  "location_type": exp["situation"]["location_type"]}
+                 for exp, score in self.retrieve(situation)]
+        here = [b for b in self.beliefs if b.location == room or room in b.about.get("sides", {})]
+        return {"prior": prior, "current_run": [asdict(b) for b in here],
+                "conflicts": self._conflicts(prior, room, situation),
+                "unknowns": self._unknowns(prior, here, room, current_observation)}
+
+    def _conflicts(self, prior, room, situation):
+        """Old experiences that disagree with this run. Both sides are returned with their sources."""
+        conflicts = []
+        for old in prior:
+            # 1. The old move worked but the door is locked now, or the other way round.
+            door = self.door_at(room, old["action"].get("direction"))
+            if door and (old["outcome"] == "success") != (door.about["state"] == "open"):
+                conflicts.append({
+                    "about": f"door {old['action']['direction']} of {room}", "prior": old,
+                    "current": {"fact": door.fact, "source": door.source, "history": door.history},
+                    "explanation": f"{old['id']} went {old['action']['direction']} in {old['environment']}: "
+                                   f"{old['outcome']}. In this run, at {door.source}, the door here was "
+                                   f"{door.about['state']}. Trust this run for this door."})
+            # 2. The old note calls this kind of room a dead end, but what we want is in view.
+            wanted = _mission_words(situation) & _objects(situation)
+            if "dead_end" in old["tags"] and old["location_type"] == situation["location_type"] and wanted:
+                conflicts.append({
+                    "about": f"{', '.join(sorted(wanted))} in {room}", "prior": old,
+                    "current": {"fact": f"{', '.join(sorted(wanted))} in view in {room}",
+                                "source": "current observation"},
+                    "explanation": f"{old['id']} calls this kind of room a dead end, but "
+                                   f"{', '.join(sorted(wanted))} is in view now. Trust what is in view."})
+        return conflicts
+
+    def _unknowns(self, prior, here, room, observation):
+        unknowns = []
+        exits = {e["direction"] if isinstance(e, dict) else e for e in observation.get("exits", [])}
+        for event in self.events:      # EXPLORE lists every doorway of the room it was used in
+            if event["location_id"] == room:
+                exits |= set(event["outcome"].get("glimpses", {}))
+        for direction in sorted(exits):
+            if self.door_at(room, direction) is None:
+                unknowns.append(f"exit {direction} of {room}: seen but not tried, so it may be locked")
+        if not exits:
+            unknowns.append(f"which exits {room} has: we have no list, only the doors we tried")
+        unknowns += [f"where the object is now: '{b.fact}' was last true at {b.source}, "
+                     f"not seen at {b.counterexamples[-1]}" for b in here if b.status == "unknown"]
+        if not prior:
+            unknowns.append("no earlier experience is relevant enough here")
+        return unknowns
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).
