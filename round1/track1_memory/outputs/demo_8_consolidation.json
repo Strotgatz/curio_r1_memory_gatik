@@ -3,29 +3,27 @@
   "input": "all prior experiences + current run",
   "output": [
     {
-      "fact": "a room with a counter, fridge, stove or sink is usually a kitchen",
+      "fact": "a room with a fridge, stove or sink is usually a kitchen",
       "location": null,
-      "source": "exp_002, exp_004, exp_014",
-      "observed_at": "2026-12-06",
+      "source": "exp_002, exp_022",
+      "observed_at": "2026-11-28",
       "confidence": 0.7,
       "status": "inferred",
       "kind": "inferred",
       "persistence": "persistent",
       "supporting": [
         "exp_002",
-        "exp_004",
-        "exp_014"
+        "exp_022"
       ],
       "counterexamples": [],
       "about": {
         "type": "lesson",
         "room": "kitchen",
-        "sightings": 6,
+        "sightings": 7,
         "not_counted": [
-          "exp_022",
           "step:3"
         ],
-        "explanation": "6 sightings in 3 experiences. Starts at 0.7 and loses 0.025 for each of 0 counterexamples."
+        "explanation": "7 sightings in 2 experiences agree, 0 disagree: 0.7 x 7/7 = 0.7"
       },
       "history": []
     },
@@ -34,7 +32,7 @@
       "location": null,
       "source": "exp_003, exp_013, exp_019",
       "observed_at": "2026-11-29",
-      "confidence": 0.65,
+      "confidence": 0.54,
       "status": "inferred",
       "kind": "inferred",
       "persistence": "persistent",
@@ -52,7 +50,7 @@
         "room": "dining_room",
         "sightings": 7,
         "not_counted": [],
-        "explanation": "7 sightings in 3 experiences. Starts at 0.7 and loses 0.025 for each of 2 counterexamples."
+        "explanation": "7 sightings in 3 experiences agree, 2 disagree: 0.7 x 7/9 = 0.54"
       },
       "history": []
     }

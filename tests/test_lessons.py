@@ -21,20 +21,20 @@ class LessonTests(unittest.TestCase):
 
     def test_kitchen_lesson_has_no_counterexample(self):
         kitchen = self.lesson("kitchen")
-        self.assertEqual(kitchen.supporting, ["exp_002", "exp_004", "exp_014"])
+        self.assertEqual(kitchen.supporting, ["exp_002", "exp_022"])
         self.assertEqual((kitchen.counterexamples, kitchen.confidence), ([], 0.7))
 
     def test_cup_and_saucer_lesson_keeps_its_counterexamples(self):
         dining = self.lesson("dining_room")
         self.assertEqual(dining.supporting, ["exp_003", "exp_013", "exp_019"])
-        self.assertEqual((dining.counterexamples, dining.confidence), (["exp_008", "exp_014"], 0.65))
+        self.assertEqual((dining.counterexamples, dining.confidence), (["exp_008", "exp_014"], 0.54))
 
-    def test_looking_through_a_doorway_does_not_count(self):
-        """exp_022 only looked, and step 3 glimpsed a fridge in a room we never entered."""
+    def test_fridge_glimpsed_in_this_run_does_not_count(self):
+        """Step 3 glimpsed a fridge in a room we never entered, so nobody confirmed what it is."""
         for event in load_events(TRACK / "current_run_example.jsonl"):
             self.mem.add_event(event)
         kitchen = self.lesson("kitchen")
-        self.assertEqual(kitchen.about["not_counted"], ["exp_022", "step:3"])
+        self.assertEqual(kitchen.about["not_counted"], ["step:3"])
 
     def test_one_experience_is_not_enough_however_often_it_was_seen(self):
         self.keep_only("exp_003")      # seen 5 times, but only one experience
@@ -43,6 +43,10 @@ class LessonTests(unittest.TestCase):
     def test_two_experiences_with_too_few_sightings_are_not_enough(self):
         self.keep_only("exp_013", "exp_019")      # one sighting each
         self.assertIsNone(self.lesson("dining_room"))
+
+    def test_a_counter_alone_is_not_a_kitchen_sign(self):
+        self.keep_only("exp_004", "exp_014")      # kitchens where only a counter was listed
+        self.assertIsNone(self.lesson("kitchen"))
 
     def test_lessons_are_persistent_and_inferred(self):
         for lesson in self.mem.consolidate():
