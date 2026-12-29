@@ -90,7 +90,8 @@ class Memory:
         room, step = event["location_id"], event["step"]
         if "observed" in event:      # no "observed" field means we didn't look, not that it's empty
             seen_now = []
-            for thing in event["observed"]:
+            # Match objects with a known colour first, so a half-hidden one can't take their belief.
+            for thing in sorted(event["observed"], key=lambda t: "color" not in t.get("attributes", {})):
                 sure = SEEN_PARTLY if thing.get("partially_visible") else SEEN_CLEARLY
                 seen_now.append(self._remember_object(thing, room, step, sure, seen_now))
             self._doubt_missing_objects(room, step, seen_now)
