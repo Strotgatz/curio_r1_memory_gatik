@@ -1,7 +1,6 @@
-"""Track 1 starter. Loading, storage and the interface are done. The thinking is yours.
+"""Track 1, Memory: recalls earlier experiences and remembers what happened in this run.
 
-Replace every `raise NotImplementedError`. You may change anything, as long as the three
-Round 2 functions (add_event, get_context, get_start_information) keep their inputs and outputs.
+Built on the kit's starter. The reasons behind each part are in DECISIONS.md.
 """
 import json
 import re
