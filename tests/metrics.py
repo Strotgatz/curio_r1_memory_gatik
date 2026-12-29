@@ -91,6 +91,9 @@ CHECKS += [
      lambda: conflicts([move(1, "L1", "N", "L4")], HALLWAY) == [("exp_009", "step:1")]),
     ("conflicts", "own", "closet has a cup",
      lambda: conflicts([], CLOSET) == [("exp_018", "current observation")]),
+    ("conflicts", "own", "garage door is not a living room door", lambda: conflicts(
+        [move(1, "L9", "N", "L9", "door_locked")],
+        {"location_id": "L9", "location_type": "garage", "visible": ["sofa"], "mission": "find cup"}) == []),
     ("route and failures", "kit", "example route",
      lambda: route(EXAMPLE) == ["L0", "L1", "L3", "L5", "L4", "L7", "L4"]),
     ("route and failures", "kit", "door-changes route", lambda: route(DOORS) == ["L0", "L1", "L3", "L1", "L4", "L1"]),
@@ -113,6 +116,8 @@ CUPS = [
     ("own", "hidden cup turns out red", [look(1, "L5", [HIDDEN]), look(2, "L5", [RED])], [("red", "known")]),
     ("own", "hidden cup listed before green", [look(1, "L5", [GREEN, RED]), look(2, "L5", [HIDDEN, GREEN])],
      [("green", "known"), ("red", "known")]),
+    ("own", "red cup in L5, later in L4", [look(1, "L5", [RED]), look(2, "L4", [RED])],
+     [("red", "known"), ("red", "unknown")]),
 ]
 for group, name, events, want in CUPS:
     CHECKS.append(("objects: right number and status", group, name + " (number)", lambda e=events, w=want:
