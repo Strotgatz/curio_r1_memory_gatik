@@ -16,6 +16,7 @@ IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing 
 
 # How sure one sighting makes us. The reasons are in DECISIONS.md, decision 5.
 SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.5, 0.6
+MOVABLE = {"cup", "mug", "saucer"}      # small things that could be carried to another room
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 # Lessons consolidate() looks for. The reasons are in DECISIONS.md, decision 7.
@@ -99,7 +100,14 @@ class Memory:
         relevant = [pair for pair in scored if pair[1] >= CUTOFF]
         # Best score first. On a tie, the most recently seen first (ISO dates sort as text).
         relevant.sort(key=lambda pair: (pair[1], pair[0]["last_seen"]), reverse=True)
-        return relevant[:k]
+        top = relevant[:k]
+        # Room type counts most, so it can crowd out a note whose objects match well.
+        # Give the last place to the best note outside the top k that shares 2 or more objects.
+        # With k below 2 the last place is also the first, so the best match stays.
+        for pair in relevant[k:] if k >= 2 else []:
+            if len(_objects(situation) & _objects(pair[0]["situation"])) >= 2:
+                return top[:-1] + [pair]
+        return top
 
     def _score(self, now, past):
         """Weighted similarity between two situations, from 0 to 1."""
@@ -145,7 +153,22 @@ class Memory:
                                       room, step, confidence)
         name = f"{belief.about['color']} {label}" if belief.about["color"] else label
         belief.fact = f"{name} is in {room}"
+        self._doubt_other_rooms(belief, step)
         return belief
+
+    def _doubt_other_rooms(self, seen, step):
+        """The same kind of cup is now in another room. It may have moved, or there may be two,
+        so doubt the older sighting instead of deleting it."""
+        label, color = seen.about["label"], seen.about["color"]
+        if label not in MOVABLE or color is None:
+            return
+        for old in self.beliefs:
+            if (old.about.get("type") == "object" and old.location != seen.location
+                    and old.about["label"] == label and old.about["color"] == color
+                    and old.status == "known"):
+                old.status = "unknown"
+                old.confidence = round(old.confidence / 2, 3)
+                old.counterexamples.append(f"step:{step}")
 
     def _doubt_missing_objects(self, room, step, seen_now):
         """We are in the room but don't see something we saw here before.
@@ -310,7 +333,8 @@ class Memory:
         for old in prior:
             # 1. The old move worked but the door is locked now, or the other way round.
             door = self.door_at(room, old["action"].get("direction"))
-            if door and (old["outcome"] == "success") != (door.about["state"] == "open"):
+            same_room_type = old["location_type"] == situation["location_type"]
+            if same_room_type and door and (old["outcome"] == "success") != (door.about["state"] == "open"):
                 conflicts.append({
                     "about": f"door {old['action']['direction']} of {room}", "prior": old,
                     "current": {"fact": door.fact, "source": door.source, "history": door.history},
@@ -340,7 +364,7 @@ class Memory:
         if not exits:
             unknowns.append(f"which exits {room} has: we have no list, only the doors we tried")
         unknowns += [f"where the object is now: '{b.fact}' was last true at {b.source}, "
-                     f"not seen at {b.counterexamples[-1]}" for b in here if b.status == "unknown"]
+                     f"doubted at {b.counterexamples[-1]}" for b in here if b.status == "unknown"]
         if not prior:
             unknowns.append("no earlier experience is relevant enough here")
         return unknowns
