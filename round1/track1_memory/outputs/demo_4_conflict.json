@@ -361,6 +361,34 @@
     ],
     "unknowns": [
       "exit E of L1: seen but not tried, so it may be locked"
+    ],
+    "lessons": [
+      {
+        "fact": "a room with a fridge, stove or sink is usually a kitchen",
+        "location": null,
+        "source": "exp_002, exp_022",
+        "observed_at": "2026-11-28",
+        "confidence": 0.7,
+        "status": "inferred",
+        "kind": "inferred",
+        "persistence": "persistent",
+        "supporting": [
+          "exp_002",
+          "exp_022"
+        ],
+        "counterexamples": [],
+        "about": {
+          "type": "lesson",
+          "room": "kitchen",
+          "sightings": 7,
+          "not_counted": [
+            "step:3"
+          ],
+          "explanation": "7 sightings in 2 experiences agree, 0 disagree: 0.7 x 7/7 = 0.7"
+        },
+        "history": [],
+        "applies_to": "through exit E"
+      }
     ]
   },
   "status": "ok",

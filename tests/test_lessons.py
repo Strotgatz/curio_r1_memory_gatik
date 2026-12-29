@@ -58,6 +58,31 @@ class LessonTests(unittest.TestCase):
         self.mem.consolidate()
         self.assertEqual(len([b for b in self.mem.beliefs if b.persistence == "persistent"]), 2)
 
+    # ---- lessons reaching get_context(), a gap Gatik found
+    def lessons_at(self, **observation):
+        context = self.mem.get_context({"location_id": "L1", **observation})
+        return [(b["about"]["room"], b["applies_to"]) for b in context["lessons"]]
+
+    def test_fridge_through_a_doorway_brings_the_kitchen_lesson(self):
+        self.assertEqual(self.lessons_at(glimpses={"E": ["fridge"], "W": ["sofa"]}),
+                         [("kitchen", "through exit E")])
+
+    def test_simulator_format_brings_lessons_too(self):
+        self.assertEqual(self.lessons_at(detections=[{"label": "cup"}, {"label": "saucer"}],
+                                         last_outcome={"status": "success", "glimpses": {"N": ["stove"]}}),
+                         [("kitchen", "through exit N"), ("dining_room", "this room")])
+
+    def test_glimpse_from_an_earlier_step_still_counts(self):
+        for event in load_events(TRACK / "current_run_example.jsonl"):
+            self.mem.add_event(event)      # step 3 glimpsed a fridge east of L1
+        self.assertEqual(self.lessons_at(visible=["plant"]), [("kitchen", "through exit E")])
+
+    def test_cup_here_and_saucer_next_door_are_not_side_by_side(self):
+        self.assertEqual(self.lessons_at(visible=["cup"], glimpses={"E": ["saucer"]}), [])
+
+    def test_no_cue_brings_no_lesson(self):
+        self.assertEqual(self.lessons_at(visible=["plant"]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

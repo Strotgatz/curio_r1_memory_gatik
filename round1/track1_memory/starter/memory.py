@@ -312,8 +312,9 @@ class Memory:
 
     # ------------------------------------------------------------- both layers
     def get_context(self, current_observation):
-        """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}
-        unknowns: what memory has no evidence about (a curiosity signal)."""
+        """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...], "lessons": [...]}
+        unknowns: what memory has no evidence about (a curiosity signal).
+        lessons is an added field: lasting lessons whose cue we can see from here."""
         room = current_observation["location_id"]
         situation = _as_situation(current_observation)
         prior = [{"id": exp["id"], "source": exp["id"], "score": score, "environment": exp["environment"],
@@ -324,7 +325,21 @@ class Memory:
         here = [b for b in self.beliefs if b.location == room or room in b.about.get("sides", {})]
         return {"prior": prior, "current_run": [asdict(b) for b in here],
                 "conflicts": self._conflicts(prior, room, situation),
-                "unknowns": self._unknowns(prior, here, room, current_observation)}
+                "unknowns": self._unknowns(prior, here, room, current_observation),
+                "lessons": self._lessons_here(room, situation)}
+
+    def _lessons_here(self, room, situation):
+        """Lessons whose cue is in this room, or was glimpsed through one of its doorways."""
+        places = {"this room": set(situation["visible"])}
+        for direction, labels in situation["glimpses"].items():
+            places.setdefault(f"through exit {direction}", set()).update(labels)
+        for belief in self._beliefs_about("glimpse", room):      # glimpses from earlier steps
+            places.setdefault(f"through exit {belief.about['direction']}", set()).add(belief.about["label"])
+        rules = {rule["room"]: rule for rule in LESSONS}
+        # Each place is checked separately: a cup here and a saucer next door are not side by side.
+        return [{**asdict(lesson), "applies_to": place}
+                for lesson in self.consolidate() for place, objects in places.items()
+                if _has_cue(objects, rules[lesson.about["room"]])]
 
     def _conflicts(self, prior, room, situation):
         """Old experiences that disagree with this run. Both sides are returned with their sources."""

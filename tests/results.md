@@ -11,10 +11,10 @@ Made by `python tests/metrics.py`. Each number is checks passed out of checks ru
 | doors | 2/2 | 4/4 |
 | conflicts | 1/1 | 3/3 |
 | route and failures | 3/3 | 1/1 |
-| lessons | 2/2 | - |
+| lessons | 2/2 | 2/2 |
 | objects: right number and status | 1/1 | 5/5 |
 | objects: right colour | 1/1 | 5/5 |
-| **total** | **16/16** | **32/34** |
+| **total** | **16/16** | **34/36** |
 
 Failing: garage, car+sofa; balcony, different mission
 
@@ -22,13 +22,13 @@ Failing: garage, car+sofa; balcony, different mission
 
 | turned off | kit | own | total | finds the right experience | returns nothing when it should | doors | conflicts | route and failures | lessons | objects: right number and status | objects: right colour |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| nothing (full version) | 16/16 | 32/34 | 48/50 | 15/15 | 5/7 | 6/6 | 4/4 | 4/4 | 2/2 | 6/6 | 6/6 |
-| cut-off | 15/16 | 28/34 | 43/50 | 15/15 | 0/7 | 6/6 | 4/4 | 4/4 | 2/2 | 6/6 | 6/6 |
-| glimpses | 16/16 | 31/34 | 47/50 | 14/15 | 5/7 | 6/6 | 4/4 | 4/4 | 2/2 | 6/6 | 6/6 |
-| ignoring doorways | 16/16 | 30/34 | 46/50 | 15/15 | 3/7 | 6/6 | 4/4 | 4/4 | 2/2 | 6/6 | 6/6 |
-| shared doors | 14/16 | 29/34 | 43/50 | 15/15 | 5/7 | 1/6 | 4/4 | 4/4 | 2/2 | 6/6 | 6/6 |
-| colour | 15/16 | 25/34 | 40/50 | 15/15 | 5/7 | 6/6 | 4/4 | 4/4 | 2/2 | 4/6 | 0/6 |
-| all five | 11/16 | 18/34 | 29/50 | 14/15 | 0/7 | 1/6 | 4/4 | 4/4 | 2/2 | 4/6 | 0/6 |
+| nothing (full version) | 16/16 | 34/36 | 50/52 | 15/15 | 5/7 | 6/6 | 4/4 | 4/4 | 4/4 | 6/6 | 6/6 |
+| cut-off | 15/16 | 30/36 | 45/52 | 15/15 | 0/7 | 6/6 | 4/4 | 4/4 | 4/4 | 6/6 | 6/6 |
+| glimpses | 16/16 | 33/36 | 49/52 | 14/15 | 5/7 | 6/6 | 4/4 | 4/4 | 4/4 | 6/6 | 6/6 |
+| ignoring doorways | 16/16 | 32/36 | 48/52 | 15/15 | 3/7 | 6/6 | 4/4 | 4/4 | 4/4 | 6/6 | 6/6 |
+| shared doors | 14/16 | 31/36 | 45/52 | 15/15 | 5/7 | 1/6 | 4/4 | 4/4 | 4/4 | 6/6 | 6/6 |
+| colour | 15/16 | 27/36 | 42/52 | 15/15 | 5/7 | 6/6 | 4/4 | 4/4 | 4/4 | 4/6 | 0/6 |
+| all five | 11/16 | 20/36 | 31/52 | 14/15 | 0/7 | 1/6 | 4/4 | 4/4 | 4/4 | 4/6 | 0/6 |
 
 ## What changed
 

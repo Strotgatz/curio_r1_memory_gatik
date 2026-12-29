@@ -60,6 +60,11 @@ def lesson(room):
             for b in build(EXAMPLE).consolidate() if b.about["room"] == room]
 
 
+def lessons_at(observation):
+    context = build([]).get_context({"location_id": "L1", **observation})
+    return [(b["about"]["room"], b["applies_to"]) for b in context["lessons"]]
+
+
 def route(events):
     return build(events).get_start_information()["route"]
 
@@ -105,6 +110,10 @@ CHECKS += [
     ("lessons", "kit", "kitchen", lambda: lesson("kitchen") == [(0.7, ["exp_002", "exp_022"], [])]),
     ("lessons", "kit", "dining room", lambda: lesson("dining_room")
      == [(0.54, ["exp_003", "exp_013", "exp_019"], ["exp_008", "exp_014"])]),
+    ("lessons", "own", "fridge through a doorway brings the kitchen lesson",
+     lambda: lessons_at({"glimpses": {"E": ["fridge"]}}) == [("kitchen", "through exit E")]),
+    ("lessons", "own", "cup here, saucer next door: no lesson",
+     lambda: lessons_at({"visible": ["cup"], "glimpses": {"E": ["saucer"]}}) == []),
 ]
 
 
