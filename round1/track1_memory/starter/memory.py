@@ -18,6 +18,19 @@ IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing 
 SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.5, 0.6
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
+# Lessons consolidate() looks for. The reasons are in DECISIONS.md, decision 7.
+# cue: every group needs at least one of its objects in view.
+# read_by_hand: experiences whose text describes the cue although "visible" doesn't list it.
+LESSONS = [
+    {"room": "kitchen", "fact": "a room with a counter, fridge, stove or sink is usually a kitchen",
+     "cue": [{"counter", "fridge", "stove", "sink"}], "read_by_hand": set()},
+    {"room": "dining_room", "fact": "a cup next to a saucer usually means a dining room",
+     "cue": [{"cup", "mug"}, {"saucer"}], "read_by_hand": {"exp_008", "exp_013"}},
+]
+MIN_EXPERIENCES = 2
+LESSON_CONFIDENCE, COUNTEREXAMPLE_COST = 0.7, 0.025
+PASSAGES = {"hallway", "corridor"}      # objects listed here were seen through a doorway
+
 
 def _overlap(a, b):
     """Shared items divided by all items: 0 = nothing in common, 1 = identical."""
@@ -45,6 +58,10 @@ def _as_situation(observation):
             "glimpses": observation.get("glimpses")
                         or (observation.get("last_outcome") or {}).get("glimpses", {}),
             "mission": observation.get("mission", "")}
+
+
+def _has_cue(objects, rule):
+    return all(objects & group for group in rule["cue"])
 
 
 def _mission_words(situation):
@@ -330,8 +347,57 @@ class Memory:
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).
-        Keep the supporting sources. A counterexample lowers confidence, it doesn't delete."""
-        raise NotImplementedError
+        Keep the supporting sources. A counterexample lowers confidence, it doesn't delete.
+        min_support counts sightings, which must also come from MIN_EXPERIENCES experiences."""
+        self.beliefs = [b for b in self.beliefs if b.about.get("type") != "lesson"]   # rebuild
+        lessons = []
+        for rule in LESSONS:
+            support, against, not_counted = [], [], []
+            for exp in self.prior:
+                if not self._shows_cue(exp, rule):
+                    continue
+                room = self._room_entered(exp)
+                if room is None:
+                    not_counted.append(exp["id"])
+                elif room == rule["room"]:
+                    support.append(exp)
+                else:
+                    against.append(exp)
+            # This run gives rooms an ID, not a type, so its glimpses can't confirm a lesson.
+            not_counted += [f"step:{e['step']}" for e in self.events
+                            if any(_has_cue(set(labels), rule)
+                                   for labels in e["outcome"].get("glimpses", {}).values())]
+            sightings = sum(exp["times_observed"] for exp in support)
+            if sightings < min_support or len(support) < MIN_EXPERIENCES:
+                continue
+            confidence = round(LESSON_CONFIDENCE - COUNTEREXAMPLE_COST * len(against), 3)
+            lessons.append(Belief(
+                fact=rule["fact"], location=None, source=", ".join(exp["id"] for exp in support),
+                observed_at=max(exp["last_seen"] for exp in support), confidence=max(confidence, 0.0),
+                status="inferred", kind="inferred", persistence="persistent",
+                supporting=[exp["id"] for exp in support],
+                counterexamples=[exp["id"] for exp in against],
+                about={"type": "lesson", "room": rule["room"], "sightings": sightings,
+                       "not_counted": not_counted,
+                       "explanation": f"{sightings} sightings in {len(support)} experiences. Starts at "
+                                      f"{LESSON_CONFIDENCE} and loses {COUNTEREXAMPLE_COST} for each of "
+                                      f"{len(against)} counterexamples."}))
+        self.beliefs += lessons
+        return lessons
+
+    def _shows_cue(self, exp, rule):
+        return exp["id"] in rule["read_by_hand"] or _has_cue(set(exp["situation"]["visible"]), rule)
+
+    def _room_entered(self, exp):
+        """The type of room the objects were in, or None if the robot never went in."""
+        room = exp["situation"]["location_type"]
+        if room not in PASSAGES:
+            return room
+        if exp["action"]["action"] == "MOVE_TO_ADJACENT_LOCATION" and exp["outcome"] == "success":
+            for tag in exp["tags"]:      # e.g. exp_002 is tagged "kitchen", the room it walked into
+                if tag not in PASSAGES and any(tag == rule["room"] for rule in LESSONS):
+                    return tag
+        return None
 
     def save(self, path):
         Path(path).write_text(json.dumps({"events": self.events,
