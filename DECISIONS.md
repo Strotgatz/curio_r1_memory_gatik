@@ -35,4 +35,18 @@
 - Considered and rejected: a 0.45 cut-off, because it drops the cup and saucer case. Breaking ties by
   most often observed. Breaking ties by ID, because it drops `exp_010`.
 - Limits: with a car and a box also in view, the cup and saucer case falls to 0.32 and is lost.
-  `test_same_but_cluttered` fails because of this.
+  `test_same_but_cluttered` failed because of this until decision 4. The scores in this entry are from
+  before decision 4.
+
+## 4. Compare objects by coverage, and ignore doorways (29 December 2026)
+- Chose: divide shared objects by the past scene's objects only, and don't count `doorway` as an object.
+  The mission still uses overlap (shared words divided by all words).
+- Why:
+  - Clutter no longer hides a good match. On the first 17 cases this passed 15, against 10 before.
+  - Nearly every room has a doorway, so seeing one says nothing about the room. Rooms with nothing
+    else in view will be common.
+- Considered and rejected:
+  - Lowering the cut-off to 0.30: 12 of 17, and it still fails with five unrelated objects in view.
+  - Coverage while still counting doorways: 13 of 17.
+- Limits: a past scene with a single object matches too easily (a sofa in a garage brings back living
+  room experiences). The cases are our own, so the totals are not an unbiased score.
