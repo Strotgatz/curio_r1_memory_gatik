@@ -31,14 +31,14 @@ If `git` or `python` isn't recognised after installing, restart the terminal.
 ## Agent instructions and config
 I wrote no instruction, rules or config files: there is no `CLAUDE.md` or `.claude` folder in this
 repository or in my user folder. The app adds its own built-in instructions, which I can't export as a file.
-Everything I told the agent is in the chat log.
+Everything I told the agent is in the chat logs.
 
 | file | what it tells the agent |
 |---|---|
 | none | |
 
 ## Logs
-The chat log is in `agent/logs/`, with personal details replaced by `[REDACTED]`. `agent/logs/README.md` lists what was left out.
+The chat logs are in `agent/logs/`, with personal details replaced by `[REDACTED]`. `agent/logs/README.md` lists what was left out.
 
 ## Screen recording
 [watch on Google Drive](https://drive.google.com/file/d/1KlpWh7lUVUgqXxwfk975NtLk2YK7NfkE/view?usp=sharing)
