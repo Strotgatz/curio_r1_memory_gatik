@@ -66,3 +66,16 @@
   deleting an object when it isn't seen.
 - Limits: the confidence numbers are hand-picked, not measured. If an event is missing from the log, the
   route can put two rooms side by side that don't connect; `segments` lists only transitions that happened.
+
+## 6. Both sides of a doorway are one door (29 December 2026)
+- Chose: one belief per door, shared by the rooms on both sides once the robot has crossed it. The newest
+  attempt sets the current state, and every attempt stays in the history.
+- Why: in the door-changes run, L1's north door is locked (step 2), open (step 6) and locked (step 9). At
+  step 8 the robot walks south from L4 into L1, which shows the same door was still open one step before
+  it locked.
+- Which event replaced a belief: step 6 replaced locked with open, and step 9 replaced open with locked.
+- When an old experience and this run disagree, `get_context()` returns both with their sources, and its
+  explanation says to trust this run.
+- Considered and rejected: a separate history for each room and direction, because it misses step 8.
+- Limits: it assumes that leaving north means the way back is south. A door's confidence stays at 0.9
+  however long ago it was tried.
