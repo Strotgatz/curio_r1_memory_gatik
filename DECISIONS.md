@@ -50,3 +50,17 @@
   - Coverage while still counting doorways: 13 of 17.
 - Limits: a past scene with a single object matches too easily (a sofa in a garage brings back living
   room experiences). The cases are our own, so the totals are not an unbiased score.
+
+## 5. How this-run memory forms beliefs (29 December 2026)
+- Chose:
+  - One belief per object per room. Seeing it again updates the belief and adds the step to its sources.
+  - Confidence is 0.9 for a clear sighting and 0.6 for a partly hidden object or a doorway glimpse.
+  - If we are in the room and don't see an object we saw there before, its status becomes `unknown`, its
+    confidence halves and the step is kept as a counterexample.
+  - The route comes only from successful moves. `RETURN` adds every room it crossed.
+- Why: a missing object may have moved, be hidden, or have been missed, so deleting the belief would claim
+  more than we know. Keeping every source step lets someone check any belief against the log.
+- Considered and rejected: one belief per sighting (three identical plant beliefs in the example run), and
+  deleting an object when it isn't seen.
+- Limits: the confidence numbers are hand-picked, not measured. If an event is missing from the log, the
+  route can put two rooms side by side that don't connect; `segments` lists only transitions that happened.

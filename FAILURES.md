@@ -44,3 +44,13 @@ The brief asks for at least three. The numbers come from
   cup and saucer in a garage does find it, because no garage experiences compete.
 - Fixed: no. This is the cost of decision 1.
 - Caught by: a situation Gatik chose after the scoring was settled.
+
+## 4. A half-hidden cup created a duplicate (found 29 December 2026)
+- Input: a room with a green cup and a red cup. On the next look, a half-hidden cup with no colour is
+  listed before the green one.
+- What it did: matched the hidden cup to the green belief, then made a second "green cup" belief and
+  doubted the red one.
+- What it should have done: kept two cups, and matched the hidden one to the red cup.
+- Why: objects were matched in the order they were listed, so the one with the least information chose first.
+- Fixed: yes, by matching objects with a known colour first. If every cup is half-hidden, it still guesses.
+- Caught by: `test_same_when_the_green_cup_was_listed_first` in `tests/test_current_run.py`.
