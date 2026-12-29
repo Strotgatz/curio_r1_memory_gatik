@@ -1,0 +1,56 @@
+{
+  "demo": "5_start_and_route",
+  "input": null,
+  "output": {
+    "start": "L0",
+    "route": [
+      "L0",
+      "L1",
+      "L3",
+      "L5",
+      "L4",
+      "L7",
+      "L4"
+    ],
+    "segments": [
+      {
+        "from": "L0",
+        "to": "L1",
+        "source": "step:2",
+        "direction": "N"
+      },
+      {
+        "from": "L1",
+        "to": "L3",
+        "source": "step:5",
+        "direction": "W"
+      },
+      {
+        "from": "L3",
+        "to": "L5",
+        "source": "step:7",
+        "direction": "N"
+      },
+      {
+        "from": "L5",
+        "to": "L4",
+        "source": "step:9",
+        "direction": "E"
+      },
+      {
+        "from": "L4",
+        "to": "L7",
+        "source": "step:10",
+        "direction": "N"
+      },
+      {
+        "from": "L7",
+        "to": "L4",
+        "source": "step:11",
+        "direction": "S"
+      }
+    ]
+  },
+  "status": "ok",
+  "note": ""
+}

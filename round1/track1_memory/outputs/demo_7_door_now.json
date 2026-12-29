@@ -1,0 +1,173 @@
+{
+  "demo": "7_door_now",
+  "input": {
+    "id": "q6_door_now",
+    "situation": {
+      "location_type": "hallway",
+      "location_id": "L1",
+      "mission": "find cup"
+    },
+    "note": "Use current_run_door_changes.jsonl. North from L1 was locked (step 2), worked (step 6), then locked again (step 9). What does your memory say about that door now, and what history does it keep?"
+  },
+  "output": {
+    "prior": [],
+    "current_run": [
+      {
+        "fact": "door N of L0 is open (same door as S of L1)",
+        "location": "L0",
+        "source": "step:1",
+        "observed_at": 1,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [
+          "step:1"
+        ],
+        "counterexamples": [],
+        "about": {
+          "type": "door",
+          "sides": {
+            "L0": "N",
+            "L1": "S"
+          },
+          "state": "open"
+        },
+        "history": [
+          {
+            "step": 1,
+            "source": "step:1",
+            "state": "open",
+            "tried_from": "L0",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "fact": "green plant is in L1",
+        "location": "L1",
+        "source": "step:9",
+        "observed_at": 9,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [
+          "step:2",
+          "step:3",
+          "step:6",
+          "step:9"
+        ],
+        "counterexamples": [],
+        "about": {
+          "type": "object",
+          "label": "plant",
+          "color": "green"
+        },
+        "history": []
+      },
+      {
+        "fact": "door N of L1 is locked (same door as S of L4)",
+        "location": "L1",
+        "source": "step:9",
+        "observed_at": 9,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [
+          "step:2",
+          "step:9"
+        ],
+        "counterexamples": [
+          "step:6",
+          "step:8"
+        ],
+        "about": {
+          "type": "door",
+          "sides": {
+            "L1": "N",
+            "L4": "S"
+          },
+          "state": "locked"
+        },
+        "history": [
+          {
+            "step": 2,
+            "source": "step:2",
+            "state": "locked",
+            "tried_from": "L1",
+            "direction": "N"
+          },
+          {
+            "step": 6,
+            "source": "step:6",
+            "state": "open",
+            "tried_from": "L1",
+            "direction": "N"
+          },
+          {
+            "step": 8,
+            "source": "step:8",
+            "state": "open",
+            "tried_from": "L4",
+            "direction": "S"
+          },
+          {
+            "step": 9,
+            "source": "step:9",
+            "state": "locked",
+            "tried_from": "L1",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "fact": "door W of L1 is open (same door as E of L3)",
+        "location": "L1",
+        "source": "step:5",
+        "observed_at": 5,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [
+          "step:3",
+          "step:5"
+        ],
+        "counterexamples": [],
+        "about": {
+          "type": "door",
+          "sides": {
+            "L1": "W",
+            "L3": "E"
+          },
+          "state": "open"
+        },
+        "history": [
+          {
+            "step": 3,
+            "source": "step:3",
+            "state": "open",
+            "tried_from": "L1",
+            "direction": "W"
+          },
+          {
+            "step": 5,
+            "source": "step:5",
+            "state": "open",
+            "tried_from": "L3",
+            "direction": "E"
+          }
+        ]
+      }
+    ],
+    "conflicts": [],
+    "unknowns": [
+      "which exits L1 has: we have no list, only the doors we tried",
+      "no earlier experience is relevant enough here"
+    ]
+  },
+  "status": "ok",
+  "note": ""
+}
