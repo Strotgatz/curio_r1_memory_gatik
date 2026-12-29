@@ -79,3 +79,21 @@
 - Considered and rejected: a separate history for each room and direction, because it misses step 8.
 - Limits: it assumes that leaving north means the way back is south. A door's confidence stays at 0.9
   however long ago it was tried.
+
+## 7. What counts as evidence for a lesson (29 December 2026)
+- Chose:
+  - A lesson needs at least 3 sightings in total, from at least 2 separate experiences.
+  - Rooms the robot didn't enter count neither for nor against. They are listed under `not_counted`.
+  - Confidence starts at 0.7 and loses 0.025 for each counterexample, so lessons stay cautious.
+  - Two lessons: kitchen objects mean a kitchen (0.70, no counterexample), and a cup next to a saucer
+    means a dining room (0.65, two counterexamples: `exp_008` in a study, `exp_014` in a kitchen).
+- Why: requiring two experiences stops one repeated event from becoming a rule, which would give false
+  positives. The second lesson was added because the kitchen lesson has no counterexample to show.
+- Considered and rejected:
+  - Counting only separate experiences, which ignores how often each one was seen.
+  - Counting only sightings, because `exp_003` alone (seen 5 times) would make a lesson.
+  - Using the share of sightings that agree. The dining room lesson would get 0.54 (0.7 x 7/9).
+- Limits:
+  - The two cues are written by hand. `consolidate()` checks them; it doesn't discover new ones.
+  - `exp_008` and `exp_013` mention the cup and saucer only in their text, so they are listed by hand.
+  - Rooms in the current run have IDs but no types, so this run can't confirm or weaken a lesson.
