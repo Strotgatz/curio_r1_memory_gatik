@@ -52,8 +52,8 @@ produces all of them, and the full tables are in `tests/results.md`.
 | objects: right colour | 1/1 | 5/5 |
 | **total** | **16/16** | **32/34** |
 
-We wrote our own checks, some after seeing how the system behaved, and one broken feature can fail several
-related checks. Treat the totals as a way to compare versions, not as an accuracy score.
+We wrote our own checks, many after seeing how the system behaved. We corrected two after a first run, because one
+depended on list order and one mixed up a cup's number and colour. One broken feature can also fail several related checks. Treat the totals as a way to compare versions, not as an accuracy score.
 
 ## Ablation
 

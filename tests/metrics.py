@@ -2,7 +2,9 @@
 
     python tests/metrics.py        prints the tables and writes tests/results.md
 
-Every check has one right answer, written before running, and counts as pass or fail.
+Every check has one right answer and counts as pass or fail. Many were written after we had seen how the system
+behaved, and two were corrected after a first run: conflicts no longer depend on list order, and cups are scored
+separately for number and colour. So use the totals to compare versions, not as an accuracy score.
 "kit" checks use the supplied data. "own" checks are scenarios we wrote, including Gatik's.
 Features are switched off from here, so memory.py never changes.
 """

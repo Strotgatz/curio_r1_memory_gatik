@@ -51,7 +51,7 @@ CASES = [
     ("own", "garage, car+sofa", place("garage", ["car", "sofa"], "find cup"), None),
     ("own", "balcony, different mission", place("balcony", ["plant", "doorway"], "find keys"), None),
     ("own", "laundry, only a lamp", place("laundry", ["lamp"], "find cup"), None),
-    # Situations chosen by Gatik after the scoring was picked. Expected answers set before running.
+    # Situations chosen by Gatik after the scoring was picked. The agent set the expected answers before running these.
     ("gatik", "living room, cup+saucer", place("living_room", ["cup", "saucer"], CUP), "exp_003"),
     ("gatik", "living room, sees nothing", place("living_room", [], "find cup"), "exp_021"),
     ("gatik", "sees nothing, new room type", place("garage", [], "find cup"), None),
