@@ -41,4 +41,4 @@ Everything I told the agent is in the chat log.
 The unedited chat logs are in `agent/logs/`, with personal details replaced by `[REDACTED]`.
 
 ## Screen recording
-TODO (Gatik): add the link
+[watch on Google Drive](https://drive.google.com/file/d/1KlpWh7lUVUgqXxwfk975NtLk2YK7NfkE/view?usp=sharing)

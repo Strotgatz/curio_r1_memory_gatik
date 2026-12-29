@@ -3,7 +3,7 @@
 Track 1, by Gatik. A memory for a robot exploring a simulated house. It recalls useful examples from earlier
 houses, remembers what happened in this run, and shows both when they disagree. It uses plain Python and no model.
 
-**Screen recording:** TODO (Gatik): add the link
+**Screen recording:** [watch on Google Drive](https://drive.google.com/file/d/1KlpWh7lUVUgqXxwfk975NtLk2YK7NfkE/view?usp=sharing)
 
 ## Run it
 
