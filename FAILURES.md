@@ -15,7 +15,7 @@ The brief asks for at least three. The numbers come from
 
   | version | finds the right experience | returns nothing when it should | total |
   |---|---|---|---|
-  | current: overlap, cut-off 0.35 | 8/11 | 2/6 | 10/17 |
+  | first version: overlap, cut-off 0.35 | 8/11 | 2/6 | 10/17 |
   | overlap, cut-off 0.30 | 10/11 | 2/6 | 12/17 |
   | coverage, cut-off 0.35 | 11/11 | 2/6 | 13/17 |
 
