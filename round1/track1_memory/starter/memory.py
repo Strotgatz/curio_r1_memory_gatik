@@ -8,10 +8,11 @@ import re
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
-# Retrieval settings. The reasons are in DECISIONS.md, decisions 1 to 3.
+# Retrieval settings. The reasons are in DECISIONS.md, decisions 1 to 4.
 W_ROOM, W_OBJECTS, W_MISSION = 0.5, 0.3, 0.2
 CUTOFF = 0.35
 FILLER_WORDS = {"to", "the", "a", "do", "not", "next"}
+IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing about the room
 
 
 def _overlap(a, b):
@@ -19,12 +20,17 @@ def _overlap(a, b):
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
+def _coverage(now, past):
+    """Share of the past scene that is here now. Extra objects here don't lower it."""
+    return len(now & past) / len(past) if past else 0.0
+
+
 def _objects(situation):
     """Objects in this room plus objects glimpsed through doorways, counted equally."""
     found = set(situation.get("visible", []))
     for seen_through_door in situation.get("glimpses", {}).values():
         found |= set(seen_through_door)
-    return found
+    return found - IGNORED_OBJECTS
 
 
 def _mission_words(situation):
@@ -65,7 +71,7 @@ class Memory:
     def _score(self, now, past):
         """Weighted similarity between two situations, from 0 to 1."""
         room = 1.0 if now.get("location_type") == past["location_type"] else 0.0
-        objects = _overlap(_objects(now), _objects(past))
+        objects = _coverage(_objects(now), _objects(past))
         mission = _overlap(_mission_words(now), _mission_words(past))
         total = W_ROOM * room + W_OBJECTS * objects + W_MISSION * mission
         return round(total, 3)   # rounding stops tiny float errors from breaking ties

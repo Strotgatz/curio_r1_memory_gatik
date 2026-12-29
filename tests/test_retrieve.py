@@ -59,6 +59,11 @@ class RetrieveTests(unittest.TestCase):
                           "mission": "find cup"}, k=5)
         self.assertIn("exp_001", found)
 
+    def test_doorway_alone_matches_nothing(self):
+        """Nearly every room has a doorway, so it isn't evidence."""
+        self.assertEqual(self.ids({"location_type": "garage", "visible": ["doorway"],
+                                   "mission": "find cup"}), [])
+
     def test_empty_situation_returns_nothing(self):
         self.assertEqual(self.ids({}), [])
 
