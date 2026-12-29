@@ -37,5 +37,6 @@ Not applicable. This is the Memory track and it uses no model.
 | Retrieval: a note sharing two or more objects takes the last place | From my bug report. The agent tested it, put it in, and limited it to two or more results. |
 | Conflicts: compare doors only between rooms of the same type | From my bug report. The agent tested it and put it in unchanged. |
 | Moved cup: doubt the older sighting of a cup seen in another room | From my bug report, where it was untested. The agent tested it and put it in unchanged. |
+| Overclaim: `metrics.py` said every expected answer was written before running | I noticed that the write-up said something different. The write-up was right, so the agent corrected `metrics.py` and made the write-up clearer. |
 
 I wrote the bug report myself, including the code for the three fixes in it.

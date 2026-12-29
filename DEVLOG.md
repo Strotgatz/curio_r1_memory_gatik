@@ -21,6 +21,8 @@ The entries for 27 and 28 December were written on 29 December, from memory.
     nothing at all, a new mission, and a closet that has a cup.
   - Checked the code. I had the agent undo a kitchen cue that bent my evidence rule, then wrote a bug report
     with code for three fixes.
+  - Found that `metrics.py` and the write-up disagreed about when the checks were written. The agent had
+    overclaimed in `metrics.py`, so I had it corrected.
   - Ran five ablations and drafted the write-up with the agent.
 - Broke / got stuck on:
   - Git wasn't recognised in the terminal until I refreshed its path.
