@@ -42,8 +42,9 @@ def door_state(events, room, direction):
 
 
 def conflicts(events, observation):
-    return [(c["prior"]["id"], c["current"]["source"])
-            for c in build(events).get_context(observation)["conflicts"]]
+    """Sorted, because a conflict counts as found wherever it is in the list."""
+    return sorted((c["prior"]["id"], c["current"]["source"])
+                  for c in build(events).get_context(observation)["conflicts"])
 
 
 def cups(events):
