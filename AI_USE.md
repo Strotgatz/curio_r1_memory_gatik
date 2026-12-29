@@ -17,7 +17,10 @@ known colour first. See failure 4 in `FAILURES.md`.
 
 One part you wrote or rewrote fully yourself, and why:
 
-TODO (Gatik)
+`_doubt_other_rooms()` in `memory.py`. I found that a red cup seen in L5 and later in L4 was believed to be
+definitely in both. I wrote the function to lower the confidence of the older sighting but keep it, because
+there could be two red cups. I limited it to cups, mugs and saucers so that a plant in two rooms isn't doubted.
+The agent pasted it in and tested it.
 
 If you used a mock instead of a real model (Decision track), say which behaviour you tested without one:
 
@@ -32,6 +35,4 @@ Not applicable. This is the Memory track and it uses no model.
 | Conflicts: compare doors only between rooms of the same type | From my bug report. The agent tested it and put it in unchanged. |
 | Moved cup: doubt the older sighting of a cup seen in another room | From my bug report, where it was untested. The agent tested it and put it in unchanged. |
 
-How the bug report was made (my own reading, or another AI tool or person):
-
-TODO (Gatik)
+I wrote the bug report myself, including the code for the three fixes in it.
