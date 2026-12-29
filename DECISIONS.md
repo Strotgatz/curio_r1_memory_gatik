@@ -54,7 +54,9 @@
 ## 5. How this-run memory forms beliefs (29 December 2026)
 - Chose:
   - One belief per object per room. Seeing it again updates the belief and adds the step to its sources.
-  - Confidence is 0.9 for a clear sighting and 0.6 for a partly hidden object or a doorway glimpse.
+  - Confidence is 0.9 for a clear sighting, 0.5 for a partly hidden object and 0.6 for a doorway glimpse.
+    Partly hidden started at 0.6. Gatik lowered it, because without a colour we often can't tell which
+    object it is.
   - If we are in the room and don't see an object we saw there before, its status becomes `unknown`, its
     confidence halves and the step is kept as a counterexample.
   - The route comes only from successful moves. `RETURN` adds every room it crossed.

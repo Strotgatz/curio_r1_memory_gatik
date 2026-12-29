@@ -15,7 +15,7 @@ FILLER_WORDS = {"to", "the", "a", "do", "not", "next"}
 IGNORED_OBJECTS = {"doorway"}   # nearly every room has one, so it says nothing about the room
 
 # How sure one sighting makes us. The reasons are in DECISIONS.md, decision 5.
-SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.6, 0.6
+SEEN_CLEARLY, SEEN_PARTLY, GLIMPSED = 0.9, 0.5, 0.6
 
 
 def _overlap(a, b):
